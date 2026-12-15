@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>动作场所与存在场所｜日语助词练习</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #f2f4f8;
+    color: #1f2430;
+    line-height: 1.6;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px 14px 48px; }
+
+  header h1 { font-size: 20px; margin: 0 0 8px; letter-spacing: .5px; }
+  .goal {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: #4a5266;
+    background: #fff8e6;
+    border-left: 4px solid #f0b400;
+    padding: 9px 11px;
+    border-radius: 8px;
+  }
+  .progress { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  #progressText { font-size: 13px; color: #4a5266; white-space: nowrap; font-weight: 600; }
+  .bar { flex: 1; height: 8px; background: #dfe3ec; border-radius: 99px; overflow: hidden; }
+  #barFill { height: 100%; width: 0%; background: #3b82f6; border-radius: 99px; transition: width .25s ease; }
+
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .07);
+  }
+  .card.highlight { box-shadow: 0 0 0 3px #f59e0b, 0 1px 3px rgba(0, 0, 0, .07); }
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .num { font-size: 13px; font-weight: 700; color: #3b82f6; }
+  .tag {
+    font-size: 12px; color: #4a5266; background: #eef2ff;
+    padding: 2px 9px; border-radius: 99px; font-weight: 600;
+  }
+  .sentence { font-size: 18px; margin: 0 0 12px; line-height: 1.9; }
+  .blank { color: #3b82f6; border-bottom: 2px solid #3b82f6; padding: 0 2px; }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; text-align: left;
+    background: #f7f8fb;
+    border: 2px solid #e3e7f0;
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 16px;
+    color: #1f2430;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .opt .lab {
+    flex: 0 0 26px; height: 26px; line-height: 26px;
+    text-align: center; border-radius: 50%;
+    background: #e3e7f0; color: #4a5266;
+    font-size: 13px; font-weight: 700;
+  }
+  .opt .jp { flex: 1; font-weight: 600; font-size: 17px; }
+  .opt.selected { border-color: #3b82f6; background: #eaf2ff; }
+  .opt.selected .lab { background: #3b82f6; color: #fff; }
+  .opt.correct { border-color: #16a34a; background: #e8f7ee; }
+  .opt.correct .lab { background: #16a34a; color: #fff; }
+  .opt.wrong { border-color: #dc2626; background: #fdeaea; }
+  .opt.wrong .lab { background: #dc2626; color: #fff; }
+  .opt.locked { cursor: default; }
+  .opt:disabled { opacity: 1; color: #1f2430; }
+  .badge { font-size: 17px; font-weight: 700; }
+  .badge.ok { color: #16a34a; }
+  .badge.no { color: #dc2626; }
+
+  .explain {
+    margin-top: 12px;
+    border-top: 1px dashed #dfe3ec;
+    padding-top: 10px;
+    font-size: 14px;
+  }
+  .verdict { margin: 0 0 8px; font-weight: 700; font-size: 14px; }
+  .verdict.good { color: #16a34a; }
+  .verdict.bad { color: #dc2626; }
+  .full { margin: 0 0 4px; font-size: 16px; }
+  .lbl {
+    font-size: 12px; color: #4a5266; background: #eef2ff;
+    padding: 1px 6px; border-radius: 5px; margin-right: 4px; font-weight: 600;
+  }
+  .filled { color: #16a34a; font-weight: 700; border-bottom: 2px solid #16a34a; }
+  .zh { margin: 4px 0 10px; color: #5b647a; font-size: 13px; }
+  .notes { list-style: none; margin: 0; padding: 0; }
+  .notes li {
+    font-size: 13.5px; padding: 8px 10px; border-radius: 8px;
+    margin-bottom: 6px; background: #f7f8fb; color: #333a4a;
+  }
+  .notes li:last-child { margin-bottom: 0; }
+  .notes li.ok { background: #e8f7ee; }
+  .notes li.no { background: #fdf3f3; }
+  .notes b { color: #1f2430; font-weight: 700; }
+
+  .score-box {
+    background: #fff; border-radius: 14px; padding: 16px 14px;
+    margin-bottom: 14px; text-align: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .07);
+  }
+  .score-line { font-size: 16px; }
+  .score-line strong { font-size: 24px; color: #3b82f6; margin-left: 4px; }
+  .allright { color: #16a34a; font-weight: 700; margin-top: 6px; font-size: 14px; }
+  .tip { color: #5b647a; font-size: 13px; margin-top: 6px; }
+
+  .actions { display: flex; flex-direction: column; gap: 10px; }
+  .btn {
+    width: 100%; padding: 14px; font-size: 16px; font-weight: 700;
+    border-radius: 12px; border: 2px solid #d7dcea;
+    background: #fff; color: #1f2430;
+    font-family: inherit; cursor: pointer;
+    transition: transform .08s ease, background .15s ease;
+  }
+  .btn.primary { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+  .btn:active { transform: scale(.99); }
+
+  .note { margin-top: 16px; font-size: 12px; color: #8b93a8; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>动作场所与存在场所</h1>
+    <p class="goal">学习目标：能根据谓语选择表示场所的「で」或「に」。</p>
+    <div class="progress">
+      <span id="progressText">已答 0 / 5</span>
+      <div class="bar"><div id="barFill"></div></div>
+    </div>
+  </header>
+
+  <main id="list"></main>
+
+  <section id="scoreBox" class="score-box" hidden></section>
+
+  <div id="actions" class="actions"></div>
+
+  <p class="note">每题 1 分，共 5 题。交卷前可反复修改选项。</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var QUESTIONS = [
+    {
+      id: 1,
+      tag: '理解',
+      sentence: '教室＿＿先生がいます。',
+      zh: '教室里有老师。',
+      options: ['で', 'に', 'を', 'が'],
+      answer: 1,
+      notes: [
+        '「で」表示动作进行的场所，但「います」是存在动词，不是动作，不能用它来表示存在的地方。',
+        '正确。「います」表示人或动物存在于某处，存在场所用「に」。',
+        '「を」用来标记他动词的宾语；句中「先生が」是主语，也没有需要标记的宾语。',
+        '「が」标记主语，「先生が」已经用了，不能用来表示场所。'
+      ]
+    },
+    {
+      id: 2,
+      tag: '理解',
+      sentence: '食堂＿＿昼ご飯を食べます。',
+      zh: '在食堂吃午饭。',
+      options: ['に', 'を', 'で', 'へ'],
+      answer: 2,
+      notes: [
+        '「に」表示存在场所或移动的到达点；「食べます」是动作动词，这里要说的是动作进行的场所。',
+        '「を」标记宾语，但句中的宾语已经是「昼ご飯を」，同一个句子里不能再放一个「を」。',
+        '正确。「食べます」是动作动词，动作进行的场所用「で」。',
+        '「へ」表示移动的方向，和「食べます」搭配意思不通。'
+      ]
+    },
+    {
+      id: 3,
+      tag: '情境辨析',
+      sentence: 'わたしは毎日、台所＿＿朝ご飯を作ります。',
+      zh: '我每天在厨房做早饭。',
+      options: ['を', 'に', 'が', 'で'],
+      answer: 3,
+      notes: [
+        '「を」标记宾语，句中已经有「朝ご飯を」，不能再加一个「を」。',
+        '「に」表示存在场所或移动的到达点；「作ります」是动作动词，问的是“在哪里做”，用「に」不合适。',
+        '「が」标记主语，句子的主题是「わたしは」，不能用来表示场所。',
+        '正确。「作ります」是动作，台所是动作进行的场所，用「で」。'
+      ]
+    },
+    {
+      id: 4,
+      tag: '情境辨析',
+      sentence: '駅の前＿＿タクシーがたくさんあります。',
+      zh: '车站前面有很多出租车。',
+      options: ['に', 'で', 'を', 'へ'],
+      answer: 0,
+      notes: [
+        '正确。「あります」表示人或事物“有、存在”，存在场所用「に」。',
+        '「で」表示动作进行的场所；「あります」在这里表示存在，不是动作。',
+        '「を」标记他动词的宾语，「あります」不需要宾语。',
+        '「へ」表示移动的方向，不能表示存在的位置。'
+      ]
+    },
+    {
+      id: 5,
+      tag: '新场景迁移',
+      sentence: 'あした、学校の体育館＿＿バスケットボールをします。',
+      zh: '明天在学校体育馆打篮球。',
+      options: ['を', 'に', 'へ', 'で'],
+      answer: 3,
+      notes: [
+        '「を」标记宾语，句中已经有「バスケットボールを」，不能再加一个「を」。',
+        '「に」表示存在场所或移动的到达点；「します」是动作动词，这里要说的是动作进行的场所。',
+        '「へ」表示移动的方向，和「します」搭配不能表示动作进行的场所。',
+        '正确。「します」是动作动词，动作进行的场所用「で」。'
+      ]
+    }
+  ];
+
+  var state = {
+    currentIds: QUESTIONS.map(function (q) { return q.id; }),
+    answers: {},
+    submitted: false,
+    score: null,
+    wrongIds: []
+  };
+
+  var listEl = document.getElementById('list');
+  var actionsEl = document.getElementById('actions');
+  var scoreBox = document.getElementById('scoreBox');
+  var progressText = document.getElementById('progressText');
+  var barFill = document.getElementById('barFill');
+
+  function byId(id) {
+    for (var i = 0; i < QUESTIONS.length; i++) {
+      if (QUESTIONS[i].id === id) return QUESTIONS[i];
+    }
+    return null;
+  }
+
+  function filledSentence(q) {
+    return q.sentence.replace('＿＿', '<span class="filled">' + q.options[q.answer] + '</span>');
+  }
+
+  function cardHTML(q, index) {
+    var sel = state.answers[q.id];
+
+    var optsHtml = q.options.map(function (opt, oi) {
+      var cls = 'opt';
+      if (sel === oi) cls += ' selected';
+      if (state.submitted) {
+        if (oi === q.answer) cls += ' correct';
+        else if (sel === oi) cls += ' wrong';
+        cls += ' locked';
+      }
+      var badge = '';
+      if (state.submitted) {
+        if (oi === q.answer) badge = '<span class="badge ok">✓</span>';
+        else if (sel === oi) badge = '<span class="badge no">✗</span>';
+      }
+      return '<button type="button" class="' + cls + '" data-qid="' + q.id + '" data-oi="' + oi + '"' +
+        (state.submitted ? ' disabled' : '') + '>' +
+        '<span class="lab">' + 'ABCD'.charAt(oi) + '</span>' +
+        '<span class="jp">' + opt + '</span>' +
+        badge +
+        '</button>';
+    }).join('');
+
+    var explainHtml = '';
+    if (state.submitted) {
+      var isRight = sel === q.answer;
+      var verdict = isRight
+        ? '<p class="verdict good">✓ 你选了「' + q.options[sel] + '」，回答正确。</p>'
+        : '<p class="verdict bad">✗ 你选了「' + q.options[sel] + '」，正确答案是「' + q.options[q.answer] + '」。</p>';
+
+      var notesHtml = q.options.map(function (opt, oi) {
+        var isOk = oi === q.answer;
+        var isSel = sel === oi;
+        var cls = isOk ? 'ok' : 'no';
+        var label = isOk ? (opt + ' ✓ 正确答案') : (opt + ' ✗');
+        if (isSel) label += '（你选的）';
+        return '<li class="' + cls + '"><b>' + label + '</b>　' + q.notes[oi] + '</li>';
+      }).join('');
+
+      explainHtml =
+        '<div class="explain">' +
+          verdict +
+          '<p class="full"><span class="lbl">完整句子</span><span lang="ja">' + filledSentence(q) + '</span></p>' +
+          '<p class="zh">' + q.zh + '</p>' +
+          '<ul class="notes">' + notesHtml + '</ul>' +
+        '</div>';
+    }
+
+    var sentenceHtml = q.sentence.replace('＿＿', '<span class="blank">＿＿</span>');
+
+    return '<section class="card" id="q-' + q.id + '">' +
+      '<div class="card-head">' +
+        '<span class="num">第 ' + (index + 1) + ' 题</span>' +
+        '<span class="tag">' + q.tag + '</span>' +
+      '</div>' +
+      '<p class="sentence" lang="ja">' + sentenceHtml + '</p>' +
+      '<div class="options">' + optsHtml + '</div>' +
+      explainHtml +
+      '</section>';
+  }
+
+  function render() {
+    var total = state.currentIds.length;
+    var answered = state.currentIds.filter(function (id) {
+      return state.answers[id] !== undefined;
+    }).length;
+
+    progressText.textContent = '已答 ' + answered + ' / ' + total;
+    barFill.style.width = (total ? (answered / total) * 100 : 0) + '%';
+
+    listEl.innerHTML = state.currentIds.map(function (id, i) {
+      return cardHTML(byId(id), i);
+    }).join('');
+
+    if (state.submitted) {
+      scoreBox.hidden = false;
+      var html = '<div class="score-line">本轮得分：<strong>' + state.score + ' / ' + total + '</strong></div>';
+      if (state.score === total) {
+        html += '<div class="allright">全对！太棒了 🎉</div>';
+      } else {
+        html += '<div class="tip">看看下面的解析，找出错在哪里吧。</div>';
+      }
+      scoreBox.innerHTML = html;
+    } else {
+      scoreBox.hidden = true;
+      scoreBox.innerHTML = '';
+    }
+
+    var btns = '';
+    if (!state.submitted) {
+      btns = '<button type="button" class="btn primary" data-act="submit">交卷</button>';
+    } else {
+      if (state.wrongIds.length > 0) {
+        btns += '<button type="button" class="btn primary" data-act="wrong">只练错题（' + state.wrongIds.length + ' 题）</button>';
+      }
+      btns += '<button type="button" class="btn" data-act="redo">全部重做</button>';
+    }
+    actionsEl.innerHTML = btns;
+  }
+
+  function submit() {
+    var missing = state.currentIds.filter(function (id) {
+      return state.answers[id] === undefined;
+    });
+
+    if (missing.length > 0) {
+      var nums = missing.map(function (id) {
+        return state.currentIds.indexOf(id) + 1;
+      }).join('、');
+      alert('还有第 ' + nums + ' 题没有作答，请完成后再交卷。');
+
+      missing.forEach(function (id) {
+        var el = document.getElementById('q-' + id);
+        if (el) el.classList.add('highlight');
+      });
+      var first = document.getElementById('q-' + missing[0]);
+      if (first && first.scrollIntoView) {
+        first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+
+    var score = 0;
+    var wrong = [];
+    state.currentIds.forEach(function (id) {
+      if (state.answers[id] === byId(id).answer) score++;
+      else wrong.push(id);
+    });
+
+    state.submitted = true;
+    state.score = score;
+    state.wrongIds = wrong;
+    render();
+
+    if (scoreBox && scoreBox.scrollIntoView) {
+      setTimeout(function () {
+        scoreBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
+  }
+
+  function startRound(ids) {
+    state.currentIds = ids.slice();
+    state.answers = {};
+    state.submitted = false;
+    state.score = null;
+    state.wrongIds = [];
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  listEl.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.opt') : null;
+    if (!btn || state.submitted) return;
+    var qid = Number(btn.getAttribute('data-qid'));
+    var oi = Number(btn.getAttribute('data-oi'));
+    if (isNaN(qid) || isNaN(oi)) return;
+    state.answers[qid] = oi;
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    render();
+    window.scrollTo(0, y);
+  });
+
+  actionsEl.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'submit') {
+      submit();
+    } else if (act === 'wrong') {
+      if (state.wrongIds.length > 0) startRound(state.wrongIds.slice());
+    } else if (act === 'redo') {
+      startRound(QUESTIONS.map(function (q) { return q.id; }));
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
